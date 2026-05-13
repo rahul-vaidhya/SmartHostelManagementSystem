@@ -1,0 +1,15 @@
+{
+  "name": "smart-hostel-management-system",
+  "version": "5.0.0",
+  "description": "Smart Hostel Management System with Express and MySQL",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "mysql2": "^3.14.7"
+  }
+}

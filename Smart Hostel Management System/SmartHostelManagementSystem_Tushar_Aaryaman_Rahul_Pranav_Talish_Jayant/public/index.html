@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Hostel Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --sb:#1e293b;--sb-w:222px;
+  --acc:#2563eb;--acc-h:#1d4ed8;--acc-lt:#dbeafe;
+  --bg:#f1f5f9;--wh:#fff;--brd:#e2e8f0;--brd2:#cbd5e1;
+  --tx:#0f172a;--tx2:#475569;--tx3:#94a3b8;
+  --gr:#16a34a;--gr-bg:#dcfce7;
+  --re:#dc2626;--re-bg:#fee2e2;
+  --am:#d97706;--am-bg:#fef3c7;
+  --bl:#2563eb;--bl-bg:#dbeafe;
+  --pu:#7c3aed;--pu-bg:#ede9fe;
+  --r:8px;--rlg:12px;
+  --sh:0 1px 3px rgba(0,0,0,.1),0 1px 2px rgba(0,0,0,.06);
+  --shm:0 4px 6px rgba(0,0,0,.07),0 2px 4px rgba(0,0,0,.06);
+  --shl:0 20px 40px rgba(0,0,0,.15);
+  --font:'Inter',sans-serif;
+}
+html,body{height:100%;background:var(--bg);font-family:var(--font);font-size:14px;color:var(--tx);overflow:hidden}
+button,input,select,textarea{font-family:var(--font)}
+
+/* ── LOGIN ── */
+#ls{position:fixed;inset:0;background:#0f172a;display:flex;align-items:center;justify-content:center;z-index:900}
+.lb{background:#fff;border-radius:16px;padding:40px;width:380px;box-shadow:0 25px 60px rgba(0,0,0,.4)}
+.li{display:flex;align-items:center;gap:10px;margin-bottom:26px}
+.li-ic{width:40px;height:40px;background:var(--acc);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;font-weight:700}
+.li-bn{font-size:16px;font-weight:700}.li-bs{font-size:11px;color:var(--tx3)}
+.ltabs{display:flex;border:1px solid var(--brd);border-radius:var(--r);padding:3px;margin-bottom:22px;gap:2px}
+.ltab{flex:1;padding:8px;text-align:center;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;color:var(--tx2);border:none;background:none;transition:all .15s}
+.ltab.act{background:var(--acc);color:#fff}
+.lerr{background:var(--re-bg);color:var(--re);padding:10px 14px;border-radius:var(--r);font-size:13px;margin-bottom:12px;display:none}
+.lf{display:flex;flex-direction:column;gap:5px;margin-bottom:13px}
+.lf label{font-size:12px;font-weight:500;color:var(--tx2)}
+.lf input{border:1px solid var(--brd);border-radius:var(--r);padding:10px 12px;font-size:14px;outline:none;transition:border .15s;width:100%}
+.lf input:focus{border-color:var(--acc)}
+.lhint{font-size:11px;color:var(--tx3);text-align:center;margin-top:11px;line-height:1.7}
+
+/* ── APP ── */
+#app{display:none;flex;height:100vh;overflow:hidden}
+.sb{width:var(--sb-w);background:var(--sb);display:flex;flex-direction:column;flex-shrink:0}
+.sb-brand{padding:17px 14px 13px;border-bottom:1px solid rgba(255,255,255,.08)}
+.sb-bl{display:flex;align-items:center;gap:10px}
+.sb-ic{width:34px;height:34px;background:var(--acc);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:700;flex-shrink:0}
+.sb-nm{font-size:14px;font-weight:700;color:#fff;line-height:1.2}
+.sb-sm{font-size:10px;color:rgba(255,255,255,.4);letter-spacing:.02em}
+.sb-nav{padding:10px 8px;flex:1;overflow-y:auto}
+.nsc{font-size:10px;font-weight:600;color:rgba(255,255,255,.3);letter-spacing:.1em;text-transform:uppercase;padding:0 10px;margin:13px 0 4px}
+.ni{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--r);color:rgba(255,255,255,.6);font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;margin-bottom:1px;user-select:none}
+.ni:hover{background:rgba(255,255,255,.08);color:#fff}
+.ni.act{background:rgba(37,99,235,.35);color:#fff}
+.ni svg{width:16px;height:16px;flex-shrink:0}
+.nbadge{margin-left:auto;background:var(--re);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:20px;min-width:18px;text-align:center}
+.sb-ft{padding:10px;border-top:1px solid rgba(255,255,255,.08)}
+.sb-usr{display:flex;align-items:center;gap:9px;padding:8px;border-radius:var(--r)}
+.sb-av{width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.sb-un{font-size:12px;font-weight:600;color:#fff}.sb-ur{font-size:10px;color:rgba(255,255,255,.4)}
+.sb-lo{margin-left:auto;background:none;border:none;color:rgba(255,255,255,.3);font-size:11px;padding:4px 6px;border-radius:4px;cursor:pointer}
+.sb-lo:hover{color:#fff;background:rgba(255,255,255,.1)}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.topbar{height:56px;background:#fff;border-bottom:1px solid var(--brd);display:flex;align-items:center;padding:0 22px;gap:12px;flex-shrink:0;box-shadow:var(--sh)}
+.ti{flex:1}.pt{font-size:18px;font-weight:700}.ps{font-size:12px;color:var(--tx3)}
+.tr{display:flex;align-items:center;gap:10px}
+.sbox{position:relative}
+.sbox svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--tx3);width:14px;height:14px;pointer-events:none}
+.sinp{border:1px solid var(--brd);border-radius:var(--r);padding:7px 12px 7px 30px;font-size:13px;outline:none;width:190px;background:var(--bg);transition:all .15s}
+.sinp:focus{border-color:var(--acc);background:#fff;width:230px}
+.content{flex:1;overflow-y:auto;padding:20px 22px}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 15px;border-radius:var(--r);border:none;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;white-space:nowrap}
+.btn svg{width:14px;height:14px}
+.bp{background:var(--acc);color:#fff}.bp:hover{background:var(--acc-h)}
+.bg{background:#fff;color:var(--tx);border:1px solid var(--brd)}.bg:hover{background:var(--bg)}
+.bsu{background:var(--gr);color:#fff}.bsu:hover{filter:brightness(.9)}
+.bd{background:var(--re);color:#fff}.bd:hover{filter:brightness(.9)}
+.bam{background:var(--am);color:#fff}.bam:hover{filter:brightness(.9)}
+.bsm{padding:5px 11px;font-size:12px;border-radius:6px}
+.bxs{padding:3px 8px;font-size:11px;border-radius:5px}
+
+/* STATS */
+.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:20px}
+.sc{background:#fff;border:1px solid var(--brd);border-radius:var(--rlg);padding:18px;box-shadow:var(--sh)}
+.slbl{font-size:11px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.sval{font-size:28px;font-weight:700;line-height:1;margin-bottom:4px}
+.ssub{font-size:11px;color:var(--tx3)}
+.vb{color:var(--bl)}.vg{color:var(--gr)}.vr{color:var(--re)}.va{color:var(--am)}.vp{color:var(--pu)}
+
+/* CARD */
+.card{background:#fff;border:1px solid var(--brd);border-radius:var(--rlg);box-shadow:var(--sh);margin-bottom:16px;overflow:hidden}
+.card:last-child{margin-bottom:0}
+.chd{padding:14px 18px;border-bottom:1px solid var(--brd);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.chd h3{font-size:14px;font-weight:600}
+.mla{margin-left:auto}
+
+/* TABLE */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;padding:10px 15px;border-bottom:1px solid var(--brd);background:var(--bg);white-space:nowrap}
+td{padding:11px 15px;font-size:13px;border-bottom:1px solid var(--brd);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#f8fafc}
+.td2{font-size:11px;color:var(--tx3);margin-top:2px}
+
+/* CHIPS */
+.chip{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
+.cg{background:var(--gr-bg);color:var(--gr)}.cr{background:var(--re-bg);color:var(--re)}
+.ca{background:var(--am-bg);color:var(--am)}.cb{background:var(--bl-bg);color:var(--bl)}
+.cp{background:var(--pu-bg);color:var(--pu)}.cn{background:#f1f5f9;color:var(--tx2)}
+
+/* AV */
+.av{width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.avb{background:var(--bl-bg);color:var(--bl)}.avp{background:var(--pu-bg);color:var(--pu)}
+.avg{background:var(--gr-bg);color:var(--gr)}.ava{background:var(--am-bg);color:var(--am)}
+
+/* TOOLBAR */
+.tb{display:flex;align-items:center;gap:8px;padding:11px 15px;border-bottom:1px solid var(--brd);flex-wrap:wrap}
+.tbs{flex:1;min-width:150px;border:1px solid var(--brd);border-radius:var(--r);padding:7px 11px;font-size:13px;outline:none;background:var(--bg)}
+.tbs:focus{border-color:var(--acc);background:#fff}
+.tbsel{border:1px solid var(--brd);border-radius:var(--r);padding:7px 9px;font-size:12px;outline:none;background:var(--bg);color:var(--tx)}
+
+/* HOSTEL CARDS */
+.hgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.hc{background:#fff;border:1px solid var(--brd);border-radius:var(--rlg);padding:18px;cursor:pointer;transition:all .15s;box-shadow:var(--sh)}
+.hc:hover{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-lt),var(--shm);transform:translateY(-2px)}
+.hct{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:11px}
+.hcico{width:38px;height:38px;background:var(--bl-bg);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--bl);flex-shrink:0}
+.hcn{font-size:15px;font-weight:700;margin-bottom:2px}
+.hcs{font-size:11px;color:var(--tx3)}
+.hcbar{height:4px;background:var(--brd);border-radius:2px;margin-top:10px}
+.hcbf{height:100%;border-radius:2px;background:var(--acc);transition:width .4s}
+
+/* ROOMS */
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:9px;padding:14px}
+.rc{border:1px solid var(--brd);border-radius:var(--r);padding:11px;cursor:pointer;transition:all .15s;background:#fff}
+.rc:hover{border-color:var(--acc);transform:translateY(-1px);box-shadow:0 0 0 2px var(--acc-lt)}
+.rc.full{background:#fff5f5;border-color:#fca5a5}
+.rc.partial{background:#fffbeb;border-color:#fcd34d}
+.rc.avail{background:#f0fdf4;border-color:#86efac}
+.rc.med{background:#faf5ff;border-color:#c4b5fd}
+.rnum{font-size:15px;font-weight:700}
+.rmeta{font-size:10px;color:var(--tx3);margin-top:2px}
+.rbar{height:3px;background:#e2e8f0;border-radius:2px;margin-top:8px}
+.rbf{height:100%;border-radius:2px;transition:width .3s}
+
+/* PROFILE */
+.phdr{background:linear-gradient(135deg,#0f172a,#1e3a5f);padding:26px;border-radius:var(--rlg);color:#fff;margin-bottom:16px;display:flex;align-items:center;gap:20px}
+.pav{width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;flex-shrink:0;border:3px solid rgba(255,255,255,.25)}
+.pn{font-size:21px;font-weight:700}.pr{font-size:13px;opacity:.7;margin-top:2px}
+.ptags{display:flex;gap:7px;margin-top:8px;flex-wrap:wrap}
+.ptag{background:rgba(255,255,255,.15);color:#fff;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500}
+.igrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px}
+.ii{background:var(--bg);border-radius:var(--r);padding:11px}
+.il{font-size:10px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.iv{font-size:13px;font-weight:500}
+
+/* ANN */
+.agrid{display:grid;gap:12px}
+.acard{background:#fff;border:1px solid var(--brd);border-radius:var(--rlg);padding:16px;border-left:4px solid var(--acc)}
+.at{font-size:14px;font-weight:600;margin-bottom:5px}
+.am{font-size:13px;color:var(--tx2);line-height:1.6;margin-bottom:10px}
+
+/* MODAL — FULLY OPAQUE */
+.mov{display:none;position:fixed;inset:0;background:rgba(15,23,42,0.88);z-index:500;align-items:center;justify-content:center;padding:16px}
+.mov.open{display:flex;animation:fi .15s ease}
+.modal{background:#ffffff;border-radius:14px;width:580px;max-height:92vh;overflow-y:auto;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.modal.lg{width:720px}
+.mhd{padding:16px 20px;border-bottom:1px solid var(--brd);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fff;z-index:1}
+.mhd h3{font-size:16px;font-weight:700}
+.mcl{background:none;border:none;color:var(--tx3);font-size:22px;line-height:1;padding:2px 6px;border-radius:5px;cursor:pointer;transition:all .15s}
+.mcl:hover{background:var(--bg);color:var(--tx)}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+
+/* FORM */
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:13px;padding:18px}
+.f{display:flex;flex-direction:column;gap:5px}
+.f.fw{grid-column:1/-1}
+.f label{font-size:12px;font-weight:500;color:var(--tx2)}
+.f input,.f select,.f textarea{border:1px solid var(--brd);border-radius:var(--r);padding:8px 11px;font-size:13px;outline:none;transition:border .15s;background:#fff;color:var(--tx);width:100%}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--acc)}
+.f select option{background:#fff}
+.f textarea{resize:vertical;min-height:80px}
+.fa{padding:13px 18px;border-top:1px solid var(--brd);display:flex;gap:8px;justify-content:flex-end;background:#f8fafc}
+
+/* WIZARD */
+.ws{display:flex;align-items:center;padding:16px 20px;border-bottom:1px solid var(--brd);background:#fff}
+.wi{display:flex;align-items:center;gap:7px;flex:1}
+.wn{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;border:2px solid var(--brd);color:var(--tx3);background:#fff;transition:all .2s}
+.wl{font-size:12px;font-weight:500;color:var(--tx3);transition:all .2s}
+.wi.act .wn{border-color:var(--acc);background:var(--acc);color:#fff}
+.wi.act .wl{color:var(--acc);font-weight:600}
+.wi.done .wn{border-color:var(--gr);background:var(--gr);color:#fff}
+.wi.done .wl{color:var(--gr)}
+.wcon{flex:1;height:1px;background:var(--brd);max-width:40px;margin:0 4px}
+
+.egrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px}
+.ec{border:1px solid var(--brd);border-radius:var(--r);padding:13px;cursor:pointer;transition:all .15s}
+.ec:hover{border-color:var(--acc);background:var(--acc-lt)}
+.en{font-weight:700;font-size:14px}
+.esb{font-size:11px;color:var(--tx3);margin-top:2px}
+.eav{font-size:12px;color:var(--gr);font-weight:600;margin-top:6px}
+.enav{font-size:12px;color:var(--re);margin-top:6px}
+
+/* TOAST */
+.twrap{position:fixed;bottom:20px;right:20px;z-index:600;display:flex;flex-direction:column;gap:7px;pointer-events:none}
+.toast{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--brd);border-radius:var(--r);padding:11px 16px;font-size:13px;box-shadow:var(--shl);animation:ti .2s ease;min-width:240px;pointer-events:all;border-left:4px solid}
+.tok{border-left-color:var(--gr)}.terr{border-left-color:var(--re)}.tinf{border-left-color:var(--bl)}
+@keyframes ti{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+
+.spin{width:20px;height:20px;border-radius:50%;border:2px solid var(--brd);border-top-color:var(--acc);animation:sp .7s linear infinite;margin:0 auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ldg{display:flex;align-items:center;justify-content:center;padding:60px}
+.empty{padding:50px;text-align:center;color:var(--tx3);font-size:13px}
+.empty span{display:block;font-size:32px;margin-bottom:10px;opacity:.4}
+
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:var(--brd2);border-radius:3px}
+::-webkit-scrollbar-track{background:transparent}
+
+@media(max-width:900px){
+  .sgrid{grid-template-columns:repeat(2,1fr)}
+  .hgrid{grid-template-columns:1fr 1fr}
+  .igrid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="ls">
+  <div class="lb">
+    <div class="li">
+      <div class="li-ic">H</div>
+      <div><div class="li-bn">Hostel Admin</div><div class="li-bs">Management Portal</div></div>
+    </div>
+    <div class="ltabs">
+      <button class="ltab act" onclick="setTab('admin',this)">Admin / Warden</button>
+      <button class="ltab" onclick="setTab('student',this)">Student</button>
+    </div>
+    <div class="lerr" id="lerr"></div>
+    <div class="lf"><label>Username</label><input id="lu" value="admin" placeholder="admin"></div>
+    <div class="lf"><label>Password</label><input id="lp" type="password" value="admin123" placeholder="••••••••"></div>
+    <button class="btn bp" style="width:100%;justify-content:center;padding:11px;font-size:14px;margin-top:4px" onclick="doLogin()">Sign In</button>
+    <div class="lhint" id="lhint">Admin: <b>admin</b> / <b>admin123</b><br>Student: roll_number / <b>student123</b></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:flex">
+  <aside class="sb">
+    <div class="sb-brand"><div class="sb-bl"><div class="sb-ic">H</div><div><div class="sb-nm">Hostel Admin</div><div class="sb-sm">Management Portal</div></div></div></div>
+    <nav class="sb-nav" id="sbnav"></nav>
+    <div class="sb-ft">
+      <div class="sb-usr">
+        <div class="sb-av" id="sbav">A</div>
+        <div><div class="sb-un" id="sbun">Admin</div><div class="sb-ur" id="sbur">Administrator</div></div>
+        <button class="sb-lo" onclick="logout()">Sign out</button>
+      </div>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div class="ti"><div class="pt" id="ptitle">Dashboard</div><div class="ps" id="psub">Smart Hostel Management System</div></div>
+      <div class="tr">
+        <div class="sbox" id="sbox" style="display:none">
+          <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"/></svg>
+          <input class="sinp" id="gs" placeholder="Search…" autocomplete="off" oninput="onSearch(this.value)">
+        </div>
+        <button class="btn bp" id="addbtn" style="display:none" onclick="onAdd()">
+          <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"/></svg>
+          <span id="addlbl">Add</span>
+        </button>
+      </div>
+    </header>
+    <div class="content" id="content"><div class="ldg"><div class="spin"></div></div></div>
+  </main>
+</div>
+
+<!-- MODAL -->
+<div class="mov" id="mov">
+  <div class="modal" id="modal">
+    <div class="mhd"><h3 id="mtitle"></h3><button class="mcl" onclick="closeMod()">×</button></div>
+    <div id="mbody"></div>
+  </div>
+</div>
+
+<div class="twrap" id="twrap"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// API — all calls go to Express backend (real MySQL database)
+// ══════════════════════════════════════════════════════════════
+async function api(path, opts={}) {
+  const res = await fetch(path, {
+    headers:{'Content-Type':'application/json'},
+    ...opts,
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || res.statusText);
+  return data;
+}
+const GET  = p    => api(p);
+const POST = (p,b)=> api(p,{method:'POST',body:b});
+const PUT  = (p,b)=> api(p,{method:'PUT',body:b||{}});
+const DEL  = p    => api(p,{method:'DELETE'});
+
+// ══════════════════════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════════════════════
+const $  = id=>document.getElementById(id);
+const ini= n=>n?n.trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase():'?';
+const fD = d=>{try{return d?new Date(d+'T12:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'2-digit'}):'—';}catch(e){return d||'—';}};
+const tod= ()=>new Date().toISOString().split('T')[0];
+const oc = (o,c)=>!c?'#e2e8f0':o>=c?'#dc2626':o/c>0.7?'#d97706':'#16a34a';
+
+function chip(s){
+  const m={Active:'cg',Available:'cg',Resolved:'cg','In Progress':'cb',Pending:'ca',Full:'cr',Inactive:'cn',Male:'cb',Female:'cp',Boys:'cb',Girls:'cp',Normal:'cn',High:'ca',Critical:'cr',Morning:'ca',Evening:'cp',Night:'cn',Single:'cn',Double:'cb',Quad:'cp'};
+  return `<span class="chip ${m[s]||'cn'}">${s||'—'}</span>`;
+}
+
+function toast(msg,type='ok'){
+  const el=document.createElement('div');
+  el.className=`toast ${type==='ok'?'tok':type==='err'?'terr':'tinf'}`;
+  el.innerHTML=`<span>${msg}</span>`;
+  $('twrap').appendChild(el);
+  setTimeout(()=>{el.style.opacity='0';el.style.transition='opacity .3s';setTimeout(()=>el.remove(),300);},3200);
+}
+
+function openMod(title,html,large=false){
+  $('mtitle').textContent=title;
+  $('mbody').innerHTML=html;
+  $('modal').className='modal'+(large?' lg':'');
+  $('mov').classList.add('open');
+  const f=$('mbody').querySelector('input:not([type=hidden]),select,textarea');
+  if(f) setTimeout(()=>f.focus(),80);
+}
+function closeMod(){$('mov').classList.remove('open');$('mbody').innerHTML='';}
+$('mov').addEventListener('click',e=>{if(e.target===$('mov'))closeMod();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMod();});
+
+const ldg=()=>`<div class="ldg"><div class="spin"></div></div>`;
+const empty=(m='No records found')=>`<div class="empty"><span>📭</span>${m}</div>`;
+function qtbl(rows){
+  if(!rows.length) return empty('No results');
+  const k=Object.keys(rows[0]);
+  return `<div class="tw"><table><thead><tr>${k.map(x=>`<th>${x.replace(/_/g,' ')}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${k.map(x=>`<td>${r[x]??'—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+
+// ══════════════════════════════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════════════════════════════
+let AUTH=null;
+function setTab(role,el){
+  document.querySelectorAll('.ltab').forEach(t=>t.classList.remove('act'));el.classList.add('act');
+  if(role==='student'){$('lu').value='';$('lu').placeholder='Roll Number';$('lp').value='';$('lhint').innerHTML='Use your roll number as username<br>Default password: <b>student123</b>';}
+  else{$('lu').value='admin';$('lp').value='admin123';$('lhint').innerHTML='Admin: <b>admin</b> / <b>admin123</b>';}
+}
+async function doLogin(){
+  const u=$('lu').value.trim(),p=$('lp').value.trim();
+  $('lerr').style.display='none';
+  if(!u||!p){showErr('Enter username and password');return;}
+  try{
+    const res=await POST('/api/login',{username:u,password:p});
+    AUTH=res.user;
+    $('ls').style.display='none';
+    $('app').style.display='flex';
+    $('sbav').textContent=u.slice(0,2).toUpperCase();
+    $('sbun').textContent=u;
+    $('sbur').textContent=AUTH.role==='admin'?'Administrator':'Student';
+    buildNav();
+    navigate(AUTH.role==='admin'?'dashboard':'my-profile');
+    toast('Login successful!');
+  }catch(e){showErr(e.message);}
+}
+function showErr(m){$('lerr').textContent=m;$('lerr').style.display='block';}
+function logout(){AUTH=null;location.reload();}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&$('ls').style.display!=='none')doLogin();});
+
+// ══════════════════════════════════════════════════════════════
+// NAV
+// ══════════════════════════════════════════════════════════════
+const ANAV=[
+  {s:'Overview',i:[{id:'dashboard',l:'Dashboard',ic:'<path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"/>'}]},
+  {s:'Management',i:[
+    {id:'hostels',l:'Hostels',ic:'<path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h4v-4h2v4h4a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>'},
+    {id:'rooms',l:'Rooms',ic:'<path fill-rule="evenodd" d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a1 1 0 110 2h-3a1 1 0 01-1-1v-2a1 1 0 00-1-1H9a1 1 0 00-1 1v2a1 1 0 01-1 1H4a1 1 0 110-2V4zm3 1h2v2H7V5zm2 4H7v2h2V9zm2-4h2v2h-2V5zm2 4h-2v2h2V9z" clip-rule="evenodd"/>'},
+    {id:'students',l:'Students',ic:'<path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/>'},
+    {id:'allotments',l:'Allotments',ic:'<path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/><path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5z" clip-rule="evenodd"/>'},
+    {id:'staff',l:'Staff',ic:'<path fill-rule="evenodd" d="M6 6V5a3 3 0 013-3h2a3 3 0 013 3v1h2a2 2 0 012 2v3.57A22.952 22.952 0 0110 13a22.95 22.95 0 01-8-1.43V8a2 2 0 012-2h2zm2-1a1 1 0 011-1h2a1 1 0 011 1v1H8V5z" clip-rule="evenodd"/>'},
+  ]},
+  {s:'Operations',i:[
+    {id:'complaints',l:'Complaints',ic:'<path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>',badge:'pbadge'},
+    {id:'announcements',l:'Announcements',ic:'<path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM14 11a1 1 0 011 1v1h1a1 1 0 110 2h-1v1a1 1 0 11-2 0v-1h-1a1 1 0 110-2h1v-1a1 1 0 011-1z"/>'},
+  ]},
+  {s:'Analytics',i:[{id:'queries',l:'SQL Queries',ic:'<path fill-rule="evenodd" d="M3 3a1 1 0 000 2v8a2 2 0 002 2h2.586l-1.293 1.293a1 1 0 101.414 1.414L10 15.414l2.293 2.293a1 1 0 001.414-1.414L12.414 15H15a2 2 0 002-2V5a1 1 0 100-2H3z" clip-rule="evenodd"/>'}]},
+];
+const SNAV=[{s:'My Portal',i:[
+  {id:'my-profile',l:'My Profile',ic:'<path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>'},
+  {id:'my-room',l:'My Room',ic:'<path fill-rule="evenodd" d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a1 1 0 110 2h-3a1 1 0 01-1-1v-2a1 1 0 00-1-1H9a1 1 0 00-1 1v2a1 1 0 01-1 1H4a1 1 0 110-2V4z" clip-rule="evenodd"/>'},
+  {id:'my-comp',l:'My Complaints',ic:'<path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>'},
+  {id:'my-ann',l:'Announcements',ic:'<path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM14 11a1 1 0 011 1v1h1a1 1 0 110 2h-1v1a1 1 0 11-2 0v-1h-1a1 1 0 110-2h1v-1a1 1 0 011-1z"/>'},
+]}];
+
+function buildNav(){
+  const nav=AUTH.role==='admin'?ANAV:SNAV;
+  $('sbnav').innerHTML=nav.map(s=>`
+    <div class="nsc">${s.s}</div>
+    ${s.i.map(it=>`<div class="ni" data-page="${it.id}" onclick="navigate('${it.id}')">
+      <svg viewBox="0 0 20 20" fill="currentColor">${it.ic}</svg>${it.l}
+      ${it.badge?`<span class="nbadge" id="${it.badge}" style="display:none">0</span>`:''}
+    </div>`).join('')}`).join('');
+}
+
+const PAGES={
+  dashboard:    {t:'Dashboard',         s:'Overview of hostel operations',        fn:renderDash,        add:null,        search:false},
+  hostels:      {t:'Hostels',           s:'Manage hostel buildings',              fn:renderHostels,     add:{l:'Add Hostel',f:addHostelMod},search:false},
+  rooms:        {t:'Rooms',             s:'View and manage all rooms',            fn:renderRooms,       add:{l:'Add Room',f:addRoomMod},   search:false},
+  students:     {t:'Students',          s:'Student records',                      fn:renderStudents,    add:{l:'Add Student',f:addStuMod}, search:true},
+  allotments:   {t:'Allotments',        s:'Room allotment management',            fn:renderAllotments,  add:{l:'New Allotment',f:startWiz},search:true},
+  staff:        {t:'Staff',             s:'Staff directory',                      fn:renderStaff,       add:{l:'Add Staff',f:addStaffMod}, search:false},
+  complaints:   {t:'Complaints',        s:'Student complaints and grievances',    fn:renderComplaints,  add:null,        search:true},
+  announcements:{t:'Announcements',     s:'Notices and announcements',            fn:renderAnns,        add:{l:'Post Announcement',f:addAnnMod},search:false},
+  queries:      {t:'SQL Queries',       s:'Live queries on your database',        fn:renderQueries,     add:null,        search:false},
+  'my-profile': {t:'My Profile',        s:'Your personal details',                fn:renderMyProfile,   add:null,        search:false},
+  'my-room':    {t:'My Room',           s:'Your room and roommates',              fn:renderMyRoom,      add:null,        search:false},
+  'my-comp':    {t:'My Complaints',     s:'Raise and track complaints',           fn:renderMyComp,      add:{l:'Raise Complaint',f:raiseCompMod},search:false},
+  'my-ann':     {t:'Announcements',     s:'Notices from hostel administration',   fn:renderMyAnn,       add:null,        search:false},
+};
+
+let CUR='';
+function navigate(page){
+  if(!PAGES[page]) return;
+  CUR=page;
+  document.querySelectorAll('.ni').forEach(el=>el.classList.toggle('act',el.dataset.page===page));
+  const p=PAGES[page];
+  $('ptitle').textContent=p.t; $('psub').textContent=p.s;
+  $('addbtn').style.display=p.add?'inline-flex':'none';
+  if(p.add) $('addlbl').textContent=p.add.l;
+  $('sbox').style.display=p.search?'block':'none';
+  $('gs').value='';
+  $('content').innerHTML=ldg();
+  setTimeout(()=>p.fn(),10);
+}
+function onAdd(){const p=PAGES[CUR];if(p&&p.add)p.add.f();}
+function onSearch(q){
+  if(CUR==='students') renderStudents(q);
+  else if(CUR==='allotments') renderAllotments(q);
+  else if(CUR==='complaints') renderComplaints(q);
+}
+
+async function updBadge(){
+  try{
+    const s=await GET('/api/stats');
+    const el=$('pbadge');
+    if(el){el.textContent=s.pendingComplaints;el.style.display=s.pendingComplaints>0?'inline-flex':'none';}
+  }catch(e){}
+}
+
+// ══════════════════════════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════════════════════════
+async function renderDash(){
+  const [s,allots,comps]=await Promise.all([GET('/api/stats'),GET('/api/allotments'),GET('/api/complaints?status=Pending')]);
+  updBadge();
+  $('content').innerHTML=`
+  <div class="sgrid">
+    <div class="sc"><div class="slbl">Total Students</div><div class="sval vb">${s.totalStudents}</div><div class="ssub">${s.activeAllotments} allotted · ${s.totalStudents-s.activeAllotments} pending</div></div>
+    <div class="sc"><div class="slbl">Available Rooms</div><div class="sval vg">${s.availableRooms}</div><div class="ssub">of ${s.totalRooms} total</div></div>
+    <div class="sc"><div class="slbl">Pending Complaints</div><div class="sval va">${s.pendingComplaints}</div><div class="ssub">${s.inProgressComplaints} in progress</div></div>
+    <div class="sc"><div class="slbl">Hostels</div><div class="sval vp">${s.totalHostels}</div><div class="ssub">Across 5 clusters</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:3fr 2fr;gap:14px">
+    <div class="card">
+      <div class="chd"><h3>Recent Allotments</h3><span class="mla" style="font-size:12px;color:var(--tx3)">${allots.length} active</span></div>
+      <div class="tw"><table>
+        <thead><tr><th>Student</th><th>Roll No.</th><th>Hostel</th><th>Room</th><th>Date</th></tr></thead>
+        <tbody>${allots.slice(0,8).map(a=>`<tr>
+          <td><div style="display:flex;align-items:center;gap:8px"><span class="av ${a.gender==='Male'?'avb':'avp'}" style="width:28px;height:28px;font-size:10px">${ini(a.first_name+' '+a.last_name)}</span><div><div style="font-weight:500">${a.first_name} ${a.last_name||''}</div><div class="td2">${a.year} · ${a.program}</div></div></div></td>
+          <td><code style="font-size:11px;background:var(--bg);padding:2px 6px;border-radius:4px">${a.roll_number}</code></td>
+          <td>${chip(a.block)}</td>
+          <td><b>${a.room_number}</b> <span style="font-size:11px;color:var(--tx3)">${a.room_type}</span></td>
+          <td>${fD(a.allot_date)}</td>
+        </tr>`).join('')}</tbody>
+      </table></div>
+    </div>
+    <div class="card">
+      <div class="chd"><h3>Pending Complaints</h3><span class="chip ca mla">${s.pendingComplaints}</span></div>
+      ${comps.length?comps.slice(0,6).map(c=>`
+      <div style="padding:10px 14px;border-bottom:1px solid var(--brd);display:flex;gap:9px;align-items:flex-start">
+        <span class="chip ${c.priority==='Critical'?'cr':c.priority==='High'?'ca':'cn'}" style="flex-shrink:0;margin-top:1px">${c.priority}</span>
+        <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:500">${c.type} — ${c.first_name} ${c.last_name||''}</div><div style="font-size:11px;color:var(--tx3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.description}</div></div>
+      </div>`).join(''):`<div style="padding:20px;text-align:center;color:var(--gr);font-size:13px">🎉 No pending complaints</div>`}
+    </div>
+  </div>`;
+}
+
+// ══════════════════════════════════════════════════════════════
+// HOSTELS
+// ══════════════════════════════════════════════════════════════
+async function renderHostels(){
+  const hs=await GET('/api/hostels');
+  $('content').innerHTML=`<div class="hgrid">${hs.map(h=>{
+    const pct=h.total_rooms?Math.round(h.allotted/h.total_rooms*100):0;
+    return `<div class="hc" onclick="viewHostel(${h.hostel_id})">
+      <div class="hct"><div class="hcico"><svg viewBox="0 0 20 20" fill="currentColor" width="20" height="20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h4v-4h2v4h4a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg></div>${chip(h.gender)}</div>
+      <div class="hcn">Hostel ${h.block} — Cluster ${h.cluster}</div>
+      <div class="hcs">${h.total_floors} floors · ${h.type==='premium'?'Single Rooms':'Quad/Double Rooms'}</div>
+      <div style="font-size:12px;color:var(--tx2);margin-top:8px">Warden: <b>${h.warden_name||'—'}</b></div>
+      <div style="font-size:12px;color:var(--tx3)">${h.contact||''}</div>
+      <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:var(--tx3)">
+        <span>${h.avail_rooms} available</span><span>${h.allotted} allotted</span>
+      </div>
+      <div class="hcbar"><div class="hcbf" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+async function viewHostel(id){
+  const h=await GET(`/api/hostels/${id}`);
+  openMod(`Hostel ${h.block} — Cluster ${h.cluster}`,`
+  <div style="padding:14px">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px">
+      <div class="ii"><div class="il">Block</div><div class="iv">${h.block}</div></div>
+      <div class="ii"><div class="il">Cluster</div><div class="iv">${h.cluster}</div></div>
+      <div class="ii"><div class="il">Gender</div><div class="iv">${chip(h.gender)}</div></div>
+      <div class="ii"><div class="il">Type</div><div class="iv">${h.type==='premium'?'Premium Single':'Standard Quad/Double'}</div></div>
+      <div class="ii"><div class="il">Warden</div><div class="iv">${h.warden_name||'—'}</div></div>
+      <div class="ii"><div class="il">Contact</div><div class="iv">${h.contact||'—'}</div></div>
+    </div>
+    <div style="font-size:12px;font-weight:600;color:var(--tx2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Staff (${h.staff.length})</div>
+    ${h.staff.map(s=>`<div style="display:flex;align-items:center;gap:9px;padding:8px 10px;background:var(--bg);border-radius:var(--r);margin-bottom:5px">
+      <span class="av avb" style="width:28px;height:28px;font-size:10px">${ini(s.name)}</span>
+      <div style="flex:1"><div style="font-size:13px;font-weight:500">${s.name}</div><div style="font-size:11px;color:var(--tx3)">${s.role} · ${s.shift||'Morning'}</div></div>
+      <div style="font-size:11px;color:var(--tx3)">${s.phone||''}</div>
+    </div>`).join('')}
+  </div>
+  <div class="fa"><button class="btn bg" onclick="closeMod()">Close</button></div>`,true);
+}
+
+function addHostelMod(){
+  openMod('Add Hostel Block',`<div class="fg">
+    <div class="f"><label>Cluster *</label><select id="h-cl"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+    <div class="f"><label>Block Name *</label><input id="h-bl" placeholder="e.g. 6A"></div>
+    <div class="f"><label>Gender *</label><select id="h-ge"><option>Boys</option><option>Girls</option></select></div>
+    <div class="f"><label>Type</label><select id="h-ty"><option value="standard">Standard (Quad/Double)</option><option value="premium">Premium (Single)</option></select></div>
+    <div class="f"><label>Warden Name</label><input id="h-wa" placeholder="Dr. Name"></div>
+    <div class="f"><label>Contact</label><input id="h-co" placeholder="+91-XXXXXXXXXX"></div>
+  </div>
+  <div class="fa"><button class="btn bg" onclick="closeMod()">Cancel</button><button class="btn bp" onclick="saveHostel()">Add Hostel</button></div>`);
+}
+async function saveHostel(){
+  const bl=$('h-bl').value.trim();
+  if(!bl){toast('Block name required','err');return;}
+  try{
+    await POST('/api/hostels',{cluster:+$('h-cl').value,block:bl,gender:$('h-ge').value,type:$('h-ty').value,warden_name:$('h-wa').value||null,contact:$('h-co').value||null});
+    closeMod();renderHostels();toast('Hostel added');
+  }catch(e){toast(e.message,'err');}
+}
+
+// ══════════════════════════════════════════════════════════════
+// ROOMS
+// ══════════════════════════════════════════════════════════════
+let _hostels=[];
+async function getHostels(){if(!_hostels.length)_hostels=await GET('/api/hostels');return _hostels;}
+
+async function renderRooms(){
+  const hs=await getHostels();
+  const hf=document.querySelector('#rf-h')?.value||'';
+  const tf=document.querySelector('#rf-t')?.value||'';
+  const ff=document.querySelector('#rf-f')?.value;
+  let url='/api/rooms?x=1';
+  if(hf) url+=`&hostel_id=${hf}`;
+  if(tf) url+=`&type=${tf}`;
+  if(ff!==undefined&&ff!=='') url+=`&floor=${ff}`;
+  const rooms=await GET(url);
+  const av=rooms.filter(r=>r.status==='Available'&&!r.is_medical).length;
+  const fu=rooms.filter(r=>r.status==='Full'&&!r.is_medical).length;
+  const me=rooms.filter(r=>r.is_medical).length;
+  $('content').innerHTML=`
+  <div class="card">
+    <div class="chd">
+      <h3>All Rooms</h3>
+      <span class="chip cg" style="margin-left:8px">● ${av} Available</span>
+      <span class="chip ca">● Partial</span>
+      <span class="chip cr">● ${fu} Full</span>
+      <span class="chip cp">● ${me} Medical</span>
+      <div class="mla" style="display:flex;gap:7px">
+        <select class="tbsel" id="rf-h" onchange="renderRooms()"><option value="">All Hostels</option>${hs.map(h=>`<option value="${h.hostel_id}">${h.block}</option>`).join('')}</select>
+        <select class="tbsel" id="rf-t" onchange="renderRooms()"><option value="">All Types</option><option>Single</option><option>Double</option><option>Quad</option></select>
+        <select class="tbsel" id="rf-f" onchange="renderRooms()"><option value="">All Floors</option><option value="0">Ground</option>${[1,2,3,4,5,6].map(f=>`<option value="${f}">Floor ${f}</option>`).join('')}</select>
+      </div>
+    </div>
+    <div class="rgrid">${rooms.map(r=>{
+      const cls=r.is_medical?'med':r.occupancy>=r.capacity?'full':r.occupancy>0?'partial':'avail';
+      const pct=r.capacity?Math.min(1,r.occupancy/r.capacity)*100:0;
+      return `<div class="rc ${cls}" onclick="viewRoom(${r.room_id})">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div class="rnum">${r.room_number}</div>
+          ${r.is_medical?'<span class="chip cp" style="font-size:10px">Med</span>':chip(r.status)}
+        </div>
+        <div class="rmeta">${r.room_type} · ${r.block||''} · F${r.floor}</div>
+        <div class="rbar"><div class="rbf" style="width:${pct}%;background:${oc(r.occupancy,r.capacity)}"></div></div>
+        <div style="font-size:10px;color:var(--tx3);margin-top:3px">${r.occupancy}/${r.capacity}</div>
+      </div>`;
+    }).join('')}</div>
+  </div>`;
+}
+
+async function viewRoom(id){
+  const r=await GET(`/api/rooms/${id}`);
+  openMod(`Room ${r.room_number} — Hostel ${r.block}`,`
+  <div style="padding:14px">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px">
+      <div class="ii"><div class="il">Room No.</div><div class="iv">${r.room_number}</div></div>
+      <div class="ii"><div class="il">Hostel</div><div class="iv">${r.block}</div></div>
+      <div class="ii"><div class="il">Floor</div><div class="iv">${r.floor===0?'Ground':'Floor '+r.floor}</div></div>
+      <div class="ii"><div class="il">Type</div><div class="iv">${r.room_type}${r.is_medical?' (Medical)':''}</div></div>
+      <div class="ii"><div class="il">Capacity</div><div class="iv">${r.capacity}</div></div>
+      <div class="ii"><div class="il">Status</div><div class="iv">${chip(r.status)}</div></div>
+    </div>
+    <div style="font-size:12px;font-weight:600;color:var(--tx2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Residents (${r.residents.length})</div>
+    ${r.residents.length?r.residents.map(s=>`<div style="display:flex;align-items:center;gap:9px;padding:9px;background:var(--bg);border-radius:var(--r);margin-bottom:6px">
+      <span class="av ${s.gender==='Male'?'avb':'avp'}" style="width:28px;height:28px;font-size:10px">${ini(s.first_name+' '+s.last_name)}</span>
+      <div><div style="font-size:13px;font-weight:500">${s.first_name} ${s.last_name||''}</div><div style="font-size:11px;color:var(--tx3)">${s.roll_number} · ${s.program} ${s.year} · Since ${fD(s.allot_date)}</div></div>
+    </div>`).join(''):'<div style="color:var(--tx3);font-size:13px">No residents currently</div>'}
+  </div>
+  <div class="fa"><button class="btn bg" onclick="closeMod()">Close</button></div>`);
+}
+
+async function addRoomMod(){
+  const hs=await getHostels();
+  openMod('Add Room',`<div class="fg">
+    <div class="f"><label>Hostel *</label><select id="ar-h">${hs.map(h=>`<option value="${h.hostel_id}">${h.block} (${h.gender})</option>`).join('')}</select></div>
+    <div class="f"><label>Room Number *</label><input id="ar-n" placeholder="e.g. 601"></div>
+    <div class="f"><label>Floor</label><select id="ar-f"><option value="0">Ground</option>${[1,2,3,4,5,6].map(f=>`<option value="${f}">${f}</option>`).join('')}</select></div>
+    <div class="f"><label>Type</label><select id="ar-t"><option>Single</option><option>Double</option><option>Quad</option></select></div>
+    <div class="f"><label>Capacity</label><input id="ar-c" type="number" value="1" min="1" max="4"></div>
+    <div class="f"><label>Medical Room?</label><select id="ar-m"><option value="0">No</option><option value="1">Yes</option></select></div>
+  </div>
+  <div class="fa"><button class="btn bg" onclick="closeMod()">Cancel</button><button class="btn bp" onclick="saveRoom()">Add Room</button></div>`);
+}
+async function saveRoom(){
+  const n=$('ar-n').value.trim();
+  if(!n){toast('Room number required','err');return;}
+  try{
+    await POST('/api/rooms',{hostel_id:+$('ar-h').value,floor:+$('ar-f').value,room_number:n,room_type:$('ar-t').value,capacity:+$('ar-c').value||1,is_medical:+$('ar-m').value});
+    closeMod();renderRooms();toast('Room added');
+  }catch(e){toast(e.message,'err');}
+}
+
+// ══════════════════════════════════════════════════════════════
+// STUDENTS
+// ══════════════════════════════════════════════════════════════
+async function renderStudents(q=''){
+  const hs=await getHostels();
+  const yf=document.querySelector('#sf-y')?.value||'';
+  const pf=document.querySelector('#sf-p')?.value||'';
+  const gf=document.querySelector('#sf-g')?.value||'';
+  const af=document.querySelector('#sf-a')?.value||'';
+  let url=`/api/students?q=${encodeURIComponent(q)}`;
+  if(yf) url+=`&year=${encodeURIComponent(yf)}`;
+  if(pf) url+=`&program=${pf}`;
+  if(gf) url+=`&gender=${gf}`;
+  if(af==='unallotted') url+='&unallotted=true';
+  const rows=await GET(url);
+  $('content').innerHTML=`
+  <div class="card">
+    <div class="tb">
+      <input class="tbs" id="sq" placeholder="Search name, roll no…" value="${q}" oninput="renderStudents(this.value)">
+      <select class="tbsel" id="sf-y" onchange="renderStudents($('sq')?.value||'')">
+        <option value="">All Years</option>
+        ${['1st Year','2nd Year','3rd Year','4th Year','1st Year PG','2nd Year PG','PhD Year 1','PhD Year 2','PhD Year 3'].map(y=>`<option ${yf===y?'selected':''}>${y}</option>`).join('')}
+      </select>
+      <select class="tbsel" id="sf-p" onchange="renderStudents($('sq')?.value||'')">
+        <option value="">All Programs</option><option ${pf==='UG'?'selected':''}>UG</option><option ${pf==='PG'?'selected':''}>PG</option><option ${pf==='PhD'?'selected':''}>PhD</option>
+      </select>
+      <select class="tbsel" id="sf-g" onchange="renderStudents($('sq')?.value||'')">
+        <option value="">All</option><option ${gf==='Male'?'selected':''}>Male</option><option ${gf==='Female'?'selected':''}>Female</option>
+      </select>
+      <select class="tbsel" id="sf-a" onchange="renderStudents($('sq')?.value||'')">
+        <option value="">All Students</option><option value="unallotted" ${af==='unallotted'?'selected':''}>Unallotted Only</option>
+      </select>
+      <span style="font-size:12px;color:var(--tx3);margin-left:auto">${rows.length} students</span>
+    </div>
+    <div class="tw"><table>
+      <thead><tr><th>Student</th><th>Roll No.</th><th>Program/Year</th><th>Gender</th><th>Dept.</th><th>Room</th><th>Actions</th></tr></thead>
+      <tbody>${rows.length?rows.map(s=>`<tr>
+        <td><div style="display:flex;align-items:center;gap:8px">
+          <span class="av ${s.gender==='Male'?'avb':'avp'}" style="width:28px;height:28px;font-size:10px">${ini(s.first_name+' '+s.last_name)}</span>
+          <div><div style="font-weight:500">${s.first_name} ${s.last_name||''}</div><div class="td2">${s.email||''}</div></div>
+        </div></td>
+        <td><code style="font-size:11px;background:var(--bg);padding:2px 6px;border-radius:4px">${s.roll_number}</code></td>
+        <td>${s.program} · ${s.year}</td>
+        <td>${chip(s.gender)}</td>
+        <td style="font-size:12px">${s.department||'—'}</td>
+        <td>${s.room_number?`<b>${s.hostel_block} · ${s.room_number}</b>`:`<span class="chip ca">Unallotted</span>`}</td>
+        <td><div style="display:flex;gap:4px">
+          <button class="btn bg bxs" onclick="viewStu(${s.student_id})">View</button>
+          ${!s.room_number?`<button class="btn bp bxs" onclick="startWiz(${s.student_id})">Allot</button>`:`<button class="btn bg bxs" onclick="vacateStu(${s.student_id},${s.allotment_id})">Vacate</button>`}
+        </div></td>
+      </tr>`).join(''):`<tr><td colspan="7">${empty()}</td></tr>`}</tbody>
+    </table></div>
+  </div>`;
+}
+
+async function viewStu(id){
+  const s=await GET(`/api/students/${id}`);
+  openMod(`${s.first_name} ${s.last_name||''} — ${s.roll_number}`,`
+  <div style="padding:14px">
+    <div class="igrid" style="padding:0;margin-bottom:13px">
+      <div class="ii"><div class="il">Roll Number</div><div class="iv">${s.roll_number}</div></div>
+      <div class="ii"><div class="il">Program · Year</div><div class="iv">${s.program} · ${s.year}</div></div>
+      <div class="ii"><div class="il">Gender</div><div class="iv">${chip(s.gender)}</div></div>
+      <div class="ii"><div class="il">Department</div><div class="iv">${s.department||'—'}</div></div>
+      <div class="ii"><div class="il">Phone</div><div class="iv">${s.phone||'—'}</div></div>
+      <div class="ii"><div class="il">Blood Group</div><div class="iv">${s.blood_group||'—'}</div></div>
+      <div class="ii"><div class="il">Father</div><div class="iv">${s.father_name||'—'}</div></div>
+      <div class="ii"><div class="il">Mother</div><div class="iv">${s.mother_name||'—'}</div></div>
+      <div class="ii"><div class="il">Emergency</div><div class="iv">${s.emergency_contact||'—'}</div></div>
+    </div>
+    <div class="ii" style="margin-bottom:13px"><div class="il">Address</div><div class="iv">${s.address||'—'}</div></div>
+    ${s.room_number?`<div style="background:var(--gr-bg);border-radius:var(--r);padding:12px 14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between">
+      <div><div style="font-weight:600;color:var(--gr)">Room Allotted</div><div style="font-size:13px;color:var(--tx2)">Hostel ${s.hostel_block} · Room ${s.room_number} (${s.room_type}) · Floor ${s.floor===0?'Ground':s.floor} · Since ${fD(s.allot_date)}</div></div>
+      <button class="btn bd bsm" onclick="vacateStu(${s.student_id},${s.allotment_id});closeMod()">Vacate</button>
+    </div>`:`<div style="background:var(--am-bg);border-radius:var(--r);padding:12px 14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between">
+      <div style="font-weight:600;color:var(--am)">No Room Allotted</div>
+      <button class="btn bp bsm" onclick="closeMod();startWiz(${s.student_id})">Allot Room</button>
+    </div>`}
+  </div>
+  <div class="fa"><button class="btn bg" onclick="closeMod()">Close</button><button class="btn bg" onclick="editStuMod(${id})">Edit</button></div>`,true);
+}
+
+function addStuMod(){
+  openMod('Add Student',`<div class="fg">
+    <div class="f"><label>Roll Number *</label><input id="as-r" placeholder="UG1CS1234"></div>
+    <div class="f"><label>First Name *</label><input id="as-fn" placeholder="First name"></div>
+    <div class="f"><label>Last Name</label><input id="as-ln" placeholder="Last name"></div>
+    <div class="f"><label>Gender *</label><select id="as-ge"><option value="">Select</option><option>Male</option><option>Female</option></select></div>
+    <div class="f"><label>Program *</label><select id="as-pr" onchange="updYrs(this.value)"><option>UG</option><option>PG</option><option>PhD</option></select></div>
+    <div class="f"><label>Year *</label><select id="as-yr"><option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option></select></div>
+    <div class="f"><label>Department</label><input id="as-dp" placeholder="Computer Science"></div>
+    <div class="f"><label>Phone</label><input id="as-ph" placeholder="98XXXXXXXX"></div>
+    <div class="f fw"><label>Email</label><input id="as-em" type="email" placeholder="student@university.ac.in"></div>
+    <div class="f"><label>Father's Name</label><input id="as-fa" placeholder="Father's full name"></div>
+    <div class="f"><label>Mother's Name</label><input id="as-mo" placeholder="Mother's full name"></div>
+    <div class="f"><label>Blood Group</label><select id="as-bg"><option value="">Select</option>${['A+','A-','B+','B-','O+','O-','AB+','AB-'].map(b=>`<option>${b}</option>`).join('')}</select></div>
+    <div class="f"><label>Emergency Contact</label><input id="as-ec" placeholder="98XXXXXXXX"></div>
+    <div class="f fw"><label>Home Address</label><textarea id="as-ad" placeholder="Full address"></textarea></div>
+  </div>
+  <div class="fa"><button class="btn bg" onclick="closeMod()">Cancel</button><button class="btn bp" onclick="saveStu()">Add Student</button></div>`,true);
+}
+function updYrs(prog){
+  const m={UG:['1st Year','2nd Year','3rd Year','4th Year'],PG:['1st Year PG','2nd Year PG'],PhD:['PhD Year 1','PhD Year 2','PhD Year 3']};
+  $('as-yr').innerHTML=(m[prog]||m.UG).map(y=>`<option>${y}</option>`).join('');
+}
+async function saveStu(){
+  const r=$('as-r').value.trim(),fn=$('as-fn').value.trim(),ge=$('as-ge').value;
+  if(!r||!fn||!ge){toast('Roll number, first name, gender required','err');return;}
+  try{
+    const res=await POST('/api/students',{roll_number:r,first_name:fn,last_name:$('as-ln').value||null,gender:ge,program:$('as-pr').value,year:$('as-yr').value,department:$('as-dp').value||null,phone:$('as-ph').value||null,email:$('as-em').value||null,father_name:$('as-fa').value||null,mother_name:$('as-mo').value||null,address:$('as-ad').value||null,blood_group:$('as-bg').value||null,emergency_contact:$('as-ec').value||null});
+    closeMod();renderStudents();toast(`Student added. Login: ${r} / student123`);
+  }catch(e){toast(e.message,'err');}
+}
+
+async function editStuMod(id){
+  const s=await GET(`/api/students/${id}`);
+  openMod(`Edit Student — ${s.roll_number}`,`<div class="fg">
+    <div class="f"><label>First Name *</label><input id="ef-fn" value="${s.first_name||''}"></div>
+    <div class="f"><label>Last Name</label><input id="ef-ln" value="${s.last_name||''}"></div>
+    <div class="f"><label>Gender *</label><select id="ef-ge">${['Male','Female','Other'].map(g=>`<option ${s.gender===g?'selected':''}>${g}</option>`).join('')}</select></div>
+    <div class="f"><label>Department</label><input id="ef-dp" value="${s.department||''}"></div>
+    <div class="f"><label>Phone</label><input id="ef-ph" value="${s.phone||''}"></div>
+    <div class="f"><label>Email</label><input id="ef-em" value="${s.email||''}"></div>
+    <div class="f"><label>Father's Name</label><input id="ef-fa" value="${s.father_name||''}"></div>
+    <div class="f"><label>Mother's Name</label><input id="ef-mo" value="${s.mother_name||''}"></div>
+    <div class="f"><label>Blood Group</label><select id="ef-bg">${['','A+','A-','B+','B-','O+','O-','AB+','AB-'].map(b=>`<option ${s.blood_group===b?'selected':''}>${b||'Select'}</option>`).join('')}</select></div>
+    <div class="f"><label>Emergency Contact</label><input id="ef-ec" value="${s.emergency_contact||''}"></div>
+    <div class="f fw"><label>Home Address</label><textarea id="ef-ad">${s.address||''}</textarea></div>
+  </div>
+  <div class="fa"><button class="btn bg" onclick="closeMod()">Cancel</button><button class="btn bp" onclick="updateStu(${id})">Save Changes</button></div>`,true);
+}
+async function updateStu(id){
+  try{
+    const s=await GET(`/api/students/${id}`);
+    await PUT(`/api/students/${id}`,{first_name:$('ef-fn').value.trim(),last_name:$('ef-ln').value||null,gender:$('ef-ge').value,program:s.program,year:s.year,department:$('ef-dp').value||null,phone:$('ef-ph').value||null,email:$('ef-em').value||null,father_name:$('ef-fa').value||null,mother_name:$('ef-mo').value||null,address:$('ef-ad').value||null,blood_group:$('ef-bg').value||null,emergency_contact:$('ef-ec').value||null});
+    closeMod();renderStudents();toast('Student updated');
+  }catch(e){toast(e.message,'err');}
+}
+
+async function vacateStu(stuId,allotId){
+  if(!confirm('Vacate this student\'s room?')) return;
+  try{
+    await PUT(`/api/allotments/${allotId}/vacate`);
+    renderStudents();toast('Room vacated — database updated');
+  }catch(e){toast(e.message,'err');}
+}
+
+// ══════════════════════════════════════════════════════════════
+// ALLOTMENT WIZARD
+// ══════════════════════════════════════════════════════════════
+let W={step:1,stu:null,hos:null,room:null};
+
+function wizHdr(){
+  const steps=['Select Student','Choose Hostel','Select Room','Confirm'];
+  return `<div class="ws" id="whdr">${steps.map((s,i)=>`
+    <div class="wi ${W.step>i+1?'done':W.step===i+1?'act':''}">
+      <div class="wn">${W.step>i+1?'✓':i+1}</div>
+      <div class="wl">${s}</div>
+    </div>${i<steps.length-1?'<div class="wcon"></div>':''}`).join('')}
+  </div><div id="wbody">${ldg()}</div>`;
+}
+
+function updWiz(){
+  const steps=['Select Student','Choose Hostel','Select Room','Confirm'];
+  const el=$('whdr');
+  if(el) el.innerHTML=steps.map((s,i)=>`
+    <div class="wi ${W.step>i+1?'done':W.step===i+1?'act':''}">
+      <div class="wn">${W.step>i+1?'✓':i+1}</div>
+      <div class="wl">${s}</div>
+    </div>${i<steps.length-1?'<div class="wcon"></div>':''}`).join('');
+}
+
+let _unallotted=[];
+async function startWiz(preId=null){
+  W={step:1,stu:null,hos:null,room:null};
+  openMod('New Room Allotment',wizHdr(),true);
+  _unallotted=await GET('/api/students?unallotted=true');
+  if(preId){
+    const ex=await GET(`/api/students/${preId}`);
+    if(ex.room_number){toast('Student already has a room. Vacate first.','err');closeMod();return;}
+    W.stu=ex; W.step=2; updWiz(); wiz2();
+  } else { wiz1(); }
+}
+
+function wiz1(){
+  const wb=$('wbody'); if(!wb) return;
+  wb.innerHTML=`
+  <div style="padding:14px">
+    <input style="width:100%;border:1px solid var(--brd);border-radius:var(--r);padding:8px 12px;font-size:13px;outline:none;margin-bottom:12px;background:var(--bg)" placeholder="Search student…" oninput="wizStuSearch(this.value)">
+    <div style="max-height:320px;overflow-y:auto" id="wslist">${wizStuRows(_unallotted)}</div>
+  </div>`;
+}
+function wizStuRows(list){
+  if(!list.length) return empty('No unallotted students found');
+  return list.slice(0,60).map(s=>`
+  <div style="display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--brd);border-radius:var(--r);margin-bottom:6px;cursor:pointer;transition:border-color .15s" onmouseenter="this.style.borderColor='var(--acc)'" onmouseleave="this.style.borderColor='var(--brd)'" onclick="wizPickStu(${s.student_id})">
+    <span class="av ${s.gender==='Male'?'avb':'avp'}" style="width:28px;height:28px;font-size:10px">${ini(s.first_name+' '+s.last_name)}</span>
+    <div style="flex:1"><div style="font-weight:600;font-size:13px">${s.first_name} ${s.last_name||''}</div><div style="font-size:11px;color:var(--tx3)">${s.roll_number} · ${s.program} ${s.year} · ${s.gender}</div></div>
+    <svg viewBox="0 0 20 20" fill="var(--tx3)" width="14" height="14"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg>
+  </div>`).join('');
+}
+function wizStuSearch(q){
+  const lq=q.toLowerCase();
+  const f=_unallotted.filter(s=>`${s.first_name} ${s.last_name||''} ${s.roll_number}`.toLowerCase().includes(lq));
+  const el=$('wslist'); if(el) el.innerHTML=wizStuRows(f);
+}
+async function wizPickStu(id){
+  W.stu=_unallotted.find(s=>s.student_id===id)||await GET(`/api/students/${id}`);
+  W.step=2; updWiz(); wiz2();
+}
+
+async function wiz2(){
+  const wb=$('wbody'); if(!wb) return;
+  wb.innerHTML=ldg();
+  const s=W.stu;
+  const eligible=await GET(`/api/eligible-hostels/${s.student_id}`);
+  wb.innerHTML=`
+  <div style="padding:9px 14px;background:var(--bg);border-bottom:1px solid var(--brd);display:flex;align-items:center;gap:10px">
+    <span class="av ${s.gender==='Male'?'avb':'avp'}" style="width:28px;height:28px;font-size:10px">${ini(s.first_name+' '+s.last_name)}</span>
+    <div style="flex:1"><b>${s.first_name} ${s.last_name||''}</b> · ${s.roll_number} · ${s.program} ${s.year}</div>
+    <button class="btn bg bsm" onclick="W.step=1;updWiz();wiz1()">← Back</button>
+  </div>
+  <div style="padding:12px 14px">
+    <div style="font-size:13px;color:var(--tx2);margin-bottom:11px">Eligible hostels for <b>${s.year} ${s.program}</b> ${s.gender==='Male'?'Boys':'Girls'} students:</div>
+    <div class="egrid">
+      ${eligible.length?eligible.map(h=>`
+      <div class="ec" onclick="${h.avail_rooms>0?`wizPickHos(${h.hostel_id})`:`toast('No rooms available in this hostel','err')`}" style="${h.avail_rooms===0?'opacity:.5;cursor:not-allowed':''}">
+        <div class="en">Hostel ${h.block}</div>
+        <div class="esb">Cluster ${h.cluster} · ${h.gender} · ${h.type==='premium'?'Single Rooms':'Quad/Double'}</div>
+        <div class="esb">Warden: ${h.warden_name||'—'}</div>
+        <div class="${h.avail_rooms>0?'eav':'enav'}">${h.avail_rooms>0?`${h.avail_rooms} rooms available`:'No rooms available'}</div>
+      </div>`).join(''):`<div style="grid-column:1/-1;text-align:center;padding:20px;color:var(--tx3);font-size:13px">No eligible hostels available for this student's year/program.</div>`}
+    </div>
+  </div>`;
+}
+
+async function wizPickHos(id){
+  const hs=await getHostels();
+  W.hos=hs.find(h=>h.hostel_id===id)||await GET(`/api/hostels/${id}`);
+  W.step=3; updWiz(); wiz3();
+}
+
+async function wiz3(){
+  const wb=$('wbody'); if(!wb) return;
+  wb.innerHTML=ldg();
+  const h=W.hos, s=W.stu;
+  const rooms=await GET(`/api/rooms?hostel_id=${h.hostel_id}`);
+  const avail=rooms.filter(r=>!r.is_medical&&r.occupancy<r.capacity);
+  const byFloor={};
+  avail.forEach(r=>{(byFloor[r.floor]=byFloor[r.floor]||[]).push(r);});
+
+  wb.innerHTML=`
+  <div style="padding:8px 14px;background:var(--bg);border-bottom:1px solid var(--brd);display:flex;align-items:center;gap:10px">
+    <div style="flex:1"><b>${s.first_name} ${s.last_name||''}</b> → <b>Hostel ${h.block}</b></div>
+    <button class="btn bg bsm" onclick="W.step=2;updWiz();wiz2()">← Back</button>
+  </div>
+  <div style="padding:11px 14px">
+    <div style="font-size:13px;color:var(--tx2);margin-bottom:10px">${avail.length} available rooms. Click to select:</div>
+    <div style="max-height:360px;overflow-y:auto">
+    ${Object.entries(byFloor).sort((a,b)=>+a[0]-+b[0]).map(([f,rms])=>`
+      <div style="margin-bottom:12px">
+        <div style="font-size:11px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">${f==='0'?'Ground Floor':`Floor ${f}`}</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px">
+          ${rms.map(r=>`<div style="border:1px solid var(--brd);border-radius:var(--r);padding:8px 10px;cursor:pointer;background:${r.occupancy===0?'#f0fdf4':'#fffbeb'};transition:all .15s" onmouseenter="this.style.borderColor='var(--acc)'" onmouseleave="this.style.borderColor='var(--brd)'" onclick="wizPickRoom(${r.room_id},'${r.room_number}','${r.room_type}')">
+            <div style="font-weight:700;font-size:14px">${r.room_number}</div>
+            <div style="font-size:10px;color:var(--tx3)">${r.room_type} · ${r.occupancy}/${r.capacity}</div>
+          </div>`).join('')}
+        </div>
+      </div>`).join('')}
+    ${!avail.length?empty('No available rooms in this hostel'):''}
+    </div>
+  </div>`;
+}
+
+function wizPickRoom(rid,rnum,rtype){
+  W.room={room_id:rid,room_number:rnum,room_type:rtype};
+  W.step=4; updWiz(); wiz4();
+}
+
+function wiz4(){
+  const wb=$('wbody'); if(!wb) return;
+  const s=W.stu,h=W.hos,r=W.room;
+  wb.innerHTML=`
+  <div style="padding:18px">
+    <div style="background:var(--bg);border-radius:var(--rlg);padding:16px;margin-bottom:14px">
+      <div style="font-size:12px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px">Allotment Summary</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+        <div class="ii"><div class="il">Student</div><div class="iv">${s.first_name} ${s.last_name||''}</div></div>
+        <div class="ii"><div class="il">Roll Number</div><div class="iv">${s.roll_number}</div></div>
+        <div class="ii"><div class="il">Hostel</div><div class="iv">Hostel ${h.block} (Cluster ${h.cluster})</div></div>
+        <div class="ii"><div class="il">Room</div><div class="iv">${r.room_number} (${r.room_type})</div></div>
+        <div class="ii"><div class="il">Warden</div><div class="iv">${h.warden_name||'—'}</div></div>
+        <div class="ii"><div class="il">Date</div><div class="iv">${tod()}</div></div>
+      </div>
+    </div>
+    <div style="background:var(--gr-bg);border:1px solid #bbf7d0;border-radius:var(--r);padding:11px 14px;font-size:13px;color:var(--gr);margin-bottom:14px">
+      ✓ Gender match verified &nbsp;·&nbsp; ✓ Year eligibility verified &nbsp;·&nbsp; ✓ Room has capacity
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn bg" onclick="W.step=3;updWiz();wiz3()">← Back</button>
+      <button class="btn bsu" onclick="confirmAllot()">Confirm Allotment</button>
+    </div>
+  </div>`;
+}
+
+async function confirmAllot(){
+  try{
+    await POST('/api/allotments',{student_id:W.stu.student_id,room_id:W.room.room_id,hostel_id:W.hos.hostel_id,allot_date:tod(),academic_year:'2025-26',allotted_by:AUTH.username});
+    closeMod();
+    toast(`Room ${W.room.room_number} allotted to ${W.stu.first_name}! Saved to database.`,'ok');
+    if(CUR==='allotments') renderAllotments();
+    else if(CUR==='students') renderStudents();
+    else if(CUR==='dashboard') renderDash();
+    updBadge();
+  }catch(e){toast(e.message,'err');}
+}
+
+// ══════════════════════════════════════════════════════════════
+// ALLOTMENTS TABLE
+// ══════════════════════════════════════════════════════════════
+async function renderAllotments(q=''){
+  const hs=await getHostels();
+  const hf=document.querySelector('#af-h')?.value||'';
+  let url=`/api/allotments?q=${encodeURIComponent(q)}`;
+  if(hf) url+=`&hostel_id=${hf}`;
+  const rows=await GET(url);
+  $('content').innerHTML=`
+  <div class="card">
+    <div class="tb">
+      <input class="tbs" id="aq" placeholder="Search name, roll no., room…" value="${q}" oninput="renderAllotments(this.value)">
+      <select class="tbsel" id="af-h" onchange="renderAllotments($('aq')?.value||'')">
+        <option value="">All Hostels</option>${hs.map(h=>`<option value="${h.hostel_id}">${h.block}</option>`).join('')}
+      </select>
+      <span style="font-size:12px;color:var(--tx3);margin-left:auto">${rows.length} allotments</span>
+    </div>
+    <div class="tw"><table>
+      <thead><tr><th>Student</th><th>Roll No.</th><th>Year/Program</th><th>Hostel</th><th>Room</th><th>Type</th><th>Date</th><th>Action</th></tr></thead>
+      <tbody>${rows.length?rows.map(a=>`<tr>
+        <td><div style="display:flex;align-items:center;gap:8px">
+          <span class="av ${a.gender==='Male'?'avb':'avp'}" style="width:28px;height:28px;font-size:10px">${ini(a.first_name+' '+a.last_name)}</span>
+          <span style="font-weight:500">${a.first_name} ${a.last_name||''}</span>
+        </div></td>
+        <td><code style="font-size:11px;background:var(--bg);padding:2px 6px;border-radius:4px">${a.roll_number}</code></td>
+        <td style="font-size:12px">${a.program} · ${a.year}</td>
+        <td>${chip(a.block)}</td>
+        <td><b>${a.room_number}</b></td>
+        <td>${chip(a.room_type)}</td>
+        <td>${fD(a.allot_date)}</td>
+        <td><button class="btn bd bxs" onclick="vacateAllot(${a.allotment_id})">Vacate</button></td>
+      </tr>`).join(''):`<tr><td colspan="8">${empty('No allotments found')}</td></tr>`}</tbody>
+    </table></div>
+  </div>`;
+}
+
+async function vacateAllot(id){
+  if(!confirm('Vacate this allotment? This will free the room.')) return;
+  try{
+    await PUT(`/api/allotments/${id}/vacate`);
+    renderAllotments();toast('Room vacated — database updated');
+  }catch(e){toast(e.message,'err');}
+}
+
+// ══════════════════════════════════════════════════════════════
+// STAFF
+// ══════════════════════════════════════════════════════════════
+async function renderStaff(){
+  const hs=await getHostels();
+  const hf=document.querySelector('#stf-h')?.value||'';
+  const url=hf?`/api/staff?hostel_id=${hf}`:'/api/staff';
+  const rows=await GET(url);
+  $('content').innerHTML=`
+  <div class="card">
+    <div class="tb">
+      <select class="tbsel" id="stf-h" onchange="renderStaff()">
+        <option value="">All Hostels</option>${hs.map(h=>`<option value="${h.hostel_id}">${h.block}</option>`).join('')}
+      </select>
+      <span style="font-size:12px;color:var(--tx3);margin-left:auto">${rows.length} staff members</span>
+    </div>
+    <div class="tw"><table>
+      <thead><tr><th>Name</th><th>Role</th><th>Hostel</th><th>Shift</th><th>Phone</th></tr></thead>
+      <tbody>${rows.map(s=>`<tr>
+        <td><div style="display:flex;align-items:center;gap:8px"><span class="av avb" style="width:28px;height:28px;font-size:10px">${ini(s.name)}</span><span style="font-weight:500">${s.name}</span></div></td>
+        <td>${s.role}</td>
+        <td>${chip(s.block)}</td>
+        <td>${chip(s.shift||'Morning')}</td>
+        <td>${s.phone||'—'}</td>
+      </tr>`).join('')}</tbody>
+    </table></div>
+  </div>`;
+}
+
+async function addStaffMod(){
+  const hs=await getHostels();
+  openMod('Add Staff Member',`<div class="fg">
+    <div class="f"><label>Full Name *</label><input id="sf-n" placeholder="Full name"></div>
+    <div class="f"><label>Role *</label><select id="sf-r"><option>Chief Security</option><option>Security Guard</option><option>Housekeeping Supervisor</option><option>Housekeeping</option><option>Plumber</option><option>Electrician</option><option>Cook</option><option>Warden Helper</option><option>Gardener</option></select></div>
+    <div class="f"><label>Hostel</label><select id="sf-h"><option value="">General</option>${hs.map(h=>`<option value="${h.hostel_id}">${h.block}</option>`).join('')}</select></div>
+    <div class="f"><label>Shift</label><select id="sf-s"><option>Morning</option><option>Evening</option><option>Night</option></select></div>
+    <div class="f"><label>Phone</label><input id="sf-p" placeholder="98XXXXXXXX"></div>
+    <div class="f"><label>Email</label><input id="sf-e" placeholder="staff@hostel.ac.in"></div>
+  </div>
+  <div class="fa"><button class="btn bg" onclick="closeMod()">Cancel</button><button class="btn bp" onclick="saveStaff()">Add Staff</button></div>`);
+}
+async function saveStaff(){
+  const n=$('sf-n').value.trim();
+  if(!n){toast('Name required','err');return;}
+  try{
+    await POST('/api/staff',{hostel_id:$('sf-h').value||null,name:n,role:$('sf-r').value,phone:$('sf-p').value||null,email:$('sf-e').value||null,shift:$('sf-s').value});
+    closeMod();renderStaff();toast('Staff added');
+  }catch(e){toast(e.message,'err');}
+}
+
+// ══════════════════════════════════════════════════════════════
+// COMPLAINTS
+// ══════════════════════════════════════════════════════════════
+async function renderComplaints(q=''){
+  const hs=await getHostels();
+  const sf=document.querySelector('#cf-s')?.value||'';
+  const hf=document.querySelector('#cf-h')?.value||'';
+  let url=`/api/complaints?q=${encodeURIComponent(q)}`;
+  if(sf) url+=`&status=${sf}`;
+  if(hf) url+=`&hostel_id=${hf}`;
+  const rows=await GET(url);
+  updBadge();
+  $('content').innerHTML=`
+  <div class="card">
+    <div class="tb">
+      <input class="tbs" id="cq" placeholder="Search complaints…" value="${q}" oninput="renderComplaints(this.value)">
+      <select class="tbsel" id="cf-s" onchange="renderComplaints($('cq')?.value||'')">
+        <option value="">All Status</option><option ${sf==='Pending'?'selected':''}>Pending</option><option ${sf==='In Progress'?'selected':''}>In Progress</option><option ${sf==='Resolved'?'selected':''}>Resolved</option>
+      </select>
+      <select class="tbsel" id="cf-h" onchange="renderComplaints($('cq')?.value||'')">
+        <option value="">All Hostels</option>${hs.map(h=>`<option value="${h.hostel_id}">${h.block}</option>`).join('')}
+      </select>
+      <span style="font-size:12px;color:var(--tx3);margin-left:auto">${rows.length} records</span>
+    </div>
+    <div class="tw"><table>
+      <thead><tr><th>Student</th><th>Hostel</th><th>Type</th><th>Description</th><th>Priority</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+      <tbody>${rows.length?rows.map(c=>`<tr>
+        <td><div style="font-weight:500">${c.first_name} ${c.last_name||''}</div><div class="td2">${c.roll_number}</div></td>
+        <td>${c.block?chip(c.block):'—'}</td>
+        <td><span class="chip cn">${c.type}</span></td>
+        <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.description}</td>
+        <td>${chip(c.priority)}</td>
+        <td>${chip(c.status)}</td>
+        <td>${fD(c.raised_date)}</td>
+        <td><div style="display:flex;gap:4px">
+          ${c.status==='Pending'?`<button class="btn bam bxs" onclick="updComp(${c.complaint_id},'In Progress')">Progress</button>`:''}
+          ${c.status!=='Resolved'?`<button class="btn bsu bxs" onclick="updComp(${c.complaint_id},'Resolved')">Resolve</button>`:`<span style="color:var(--gr);font-size:11px">✓ Done</span>`}
+        </div></td>
+      </tr>`).join(''):`<tr><td colspan="8">${empty()}</td></tr>`}</tbody>
+    </table></div>
+  </div>`;
+}
+async function updComp(id,status){
+  try{
+    await PUT(`/api/complaints/${id}`,{status});
+    renderComplaints($('cq')?.value||'');toast('Complaint updated');
+  }catch(e){toast(e.message,'err');}
+}
+
+// ══════════════════════════════════════════════════════════════
+// ANNOUNCEMENTS
+// ══════════════════════════════════════════════════════════════
+async function renderAnns(){
+  const hs=await getHostels();
+  const hf=document.querySelector('#annf-h')?.value||'';
+  const url=hf?`/api/announcements?hostel_id=${hf}`:'/api/announcements';
+  const anns=await GET(url);
+  $('content').innerHTML=`
+  <div class="tb card" style="border-radius:var(--rlg);margin-bottom:14px">
+    <select class="tbsel" id="annf-h" onchange="renderAnns()">
+      <option value="">All Announcements</option>${hs.map(h=>`<option value="${h.hostel_id}">${h.block}</option>`).join('')}
+    </select>
+  </div>
+  <div class="agrid">${anns.length?anns.map(a=>`
+  <div class="acard" style="border-left-color:${a.priority==='Critical'?'var(--re)':a.priority==='High'?'var(--am)':'var(--acc)'}">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:7px">
+      <div>
+        <div class="at">${a.title}</div>
+        <div style="font-size:11px;color:var(--tx3)">${a.block?`Hostel ${a.block} · `:'All Hostels · '}${a.category||'General'} · ${a.posted_by||'Admin'} · ${fD(a.posted_date)}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:7px;flex-shrink:0">
+        ${chip(a.priority||'Normal')}
+        ${a.valid_until?`<span class="chip cn">Till ${fD(a.valid_until)}</span>`:''}
+        <button class="btn bg bxs" onclick="delAnn(${a.ann_id})">✕</button>
+      </div>
+    </div>
+    <p class="am">${a.message}</p>
+  </div>`).join(''):empty('No announcements')}</div>`;
+}
+async function delAnn(id){
+  try{await DEL(`/api/announcements/${id}`);renderAnns();toast('Deleted');}
+  catch(e){toast(e.message,'err');}
+}
+async function addAnnMod(){
+  const hs=await getHostels();
+  openMod('Post Announcement',`<div class="fg">
+    <div class="f fw"><label>Hostel (blank = all hostels)</label><select id="an-h"><option value="">All Hostels (Global)</option>${hs.map(h=>`<option value="${h.hostel_id}">${h.block}</option>`).join('')}</select></div>
+    <div class="f fw"><label>Title *</label><input id="an-t" placeholder="Announcement title"></div>
+    <div class="f"><label>Category</label><select id="an-c"><option>General</option><option>Mess</option><option>Maintenance</option><option>Rules</option><option>Fee</option><option>Events</option><option>Medical</option></select></div>
+    <div class="f"><label>Priority</label><select id="an-p"><option>Normal</option><option>High</option><option>Critical</option></select></div>
+    <div class="f"><label>Valid Until</label><input id="an-v" type="date"></div>
+    <div class="f"><label>Posted By</label><input id="an-b" value="${AUTH.username}"></div>
+    <div class="f fw"><label>Message *</label><textarea id="an-m" placeholder="Announcement content…" style="min-height:90px"></textarea></div>
+  </div>
+  <div class="fa"><button class="btn bg" onclick="closeMod()">Cancel</button><button class="btn bp" onclick="saveAnn()">Post</button></div>`);
+}
+async function saveAnn(){
+  const t=$('an-t').value.trim(),m=$('an-m').value.trim();
+  if(!t||!m){toast('Title and message required','err');return;}
+  try{
+    await POST('/api/announcements',{hostel_id:$('an-h').value||null,title:t,message:m,category:$('an-c').value,priority:$('an-p').value,valid_until:$('an-v').value||null,posted_by:$('an-b').value||AUTH.username});
+    closeMod();renderAnns();toast('Announcement posted');
+  }catch(e){toast(e.message,'err');}
+}
+
+// ══════════════════════════════════════════════════════════════
+// SQL QUERIES
+// ══════════════════════════════════════════════════════════════
+let _qkeys=[];
+async function renderQueries(){
+  _qkeys=await GET('/api/queries');
+  $('content').innerHTML=`<div style="display:grid;grid-template-columns:260px 1fr;gap:14px">
+    <div class="card">
+      <div class="chd"><h3>Preset Queries</h3></div>
+      <div style="padding:9px;display:flex;flex-direction:column;gap:5px">
+        ${_qkeys.map((q,i)=>`<button id="qb${i}" style="text-align:left;background:var(--bg);border:1px solid var(--brd);border-radius:var(--r);padding:9px 11px;font-size:12px;color:var(--tx2);cursor:pointer;font-family:var(--font);transition:all .15s" onclick="runQ(${i})" onmouseenter="this.style.background='var(--acc-lt)'" onmouseleave="this.style.background='var(--bg)'">${q.label}</button>`).join('')}
+      </div>
+    </div>
+    <div class="card" id="qr">
+      <div class="chd"><h3>Result</h3></div>
+      <div class="empty">← Select a query to run it on your database</div>
+    </div>
+  </div>`;
+}
+async function runQ(i){
+  const q=_qkeys[i];
+  const card=$('qr');
+  card.innerHTML=`<div class="chd"><h3>${q.label}</h3></div>${ldg()}`;
+  try{
+    const res=await POST('/api/query',{key:q.key});
+    card.innerHTML=`<div class="chd"><h3>${res.label}</h3><span class="chip cg mla">${res.count} rows</span></div>
+      <div style="padding:10px 14px;font-family:monospace;font-size:11px;background:var(--bg);border-bottom:1px solid var(--brd);color:var(--tx3);white-space:pre-wrap;word-break:break-all">${res.sql}</div>
+      <div style="overflow-x:auto">${qtbl(res.rows)}</div>`;
+  }catch(e){card.innerHTML=`<div class="chd"><h3>Error</h3></div><div style="padding:16px;color:var(--re)">${e.message}</div>`;}
+}
+
+// ══════════════════════════════════════════════════════════════
+// STUDENT VIEWS
+// ══════════════════════════════════════════════════════════════
+async function renderMyProfile(){
+  const s=await GET(`/api/students/${AUTH.student_id}`);
+  $('content').innerHTML=`
+  <div class="phdr">
+    <div class="pav">${ini(s.first_name+' '+s.last_name)}</div>
+    <div>
+      <div class="pn">${s.first_name} ${s.last_name||''}</div>
+      <div class="pr">${s.roll_number}</div>
+      <div class="ptags">
+        <span class="ptag">${s.program}</span><span class="ptag">${s.year}</span><span class="ptag">${s.gender}</span>
+        ${s.department?`<span class="ptag">${s.department}</span>`:''}
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="chd"><h3>Personal Information</h3></div>
+    <div class="igrid">
+      <div class="ii"><div class="il">Phone</div><div class="iv">${s.phone||'—'}</div></div>
+      <div class="ii"><div class="il">Email</div><div class="iv">${s.email||'—'}</div></div>
+      <div class="ii"><div class="il">Blood Group</div><div class="iv">${s.blood_group||'—'}</div></div>
+      <div class="ii"><div class="il">Father's Name</div><div class="iv">${s.father_name||'—'}</div></div>
+      <div class="ii"><div class="il">Mother's Name</div><div class="iv">${s.mother_name||'—'}</div></div>
+      <div class="ii"><div class="il">Emergency Contact</div><div class="iv">${s.emergency_contact||'—'}</div></div>
+    </div>
+    <div style="padding:0 14px 14px"><div class="ii"><div class="il">Home Address</div><div class="iv">${s.address||'—'}</div></div></div>
+  </div>
+  <div class="card">
+    <div class="chd"><h3>Hostel Allotment</h3></div>
+    <div style="padding:14px">
+      ${s.room_number?`<div class="igrid" style="padding:0;margin-bottom:0">
+        <div class="ii"><div class="il">Hostel Block</div><div class="iv">${s.hostel_block||'—'}</div></div>
+        <div class="ii"><div class="il">Room Number</div><div class="iv">${s.room_number} (${s.room_type})</div></div>
+        <div class="ii"><div class="il">Floor</div><div class="iv">${s.floor===0?'Ground':'Floor '+s.floor}</div></div>
+        <div class="ii"><div class="il">Allotted Since</div><div class="iv">${fD(s.allot_date)}</div></div>
+        <div class="ii"><div class="il">Warden</div><div class="iv">${s.warden_name||'—'}</div></div>
+        <div class="ii"><div class="il">Warden Contact</div><div class="iv">${s.warden_contact||'—'}</div></div>
+      </div>` : `<div style="text-align:center;padding:16px;color:var(--am);font-size:13px;font-weight:500">⏳ No room allotted yet. Contact hostel administration.</div>`}
+    </div>
+  </div>`;
+}
+
+async function renderMyRoom(){
+  const s=await GET(`/api/students/${AUTH.student_id}`);
+  if(!s.room_id){$('content').innerHTML=`<div class="empty"><span>🏠</span>No room allotted yet. Contact your hostel office.</div>`;return;}
+  const r=await GET(`/api/rooms/${s.room_id}`);
+  $('content').innerHTML=`
+  <div class="card">
+    <div class="chd"><h3>Room Details</h3></div>
+    <div class="igrid">
+      <div class="ii"><div class="il">Room Number</div><div class="iv">${r.room_number}</div></div>
+      <div class="ii"><div class="il">Hostel</div><div class="iv">${r.block}</div></div>
+      <div class="ii"><div class="il">Floor</div><div class="iv">${r.floor===0?'Ground':'Floor '+r.floor}</div></div>
+      <div class="ii"><div class="il">Type</div><div class="iv">${r.room_type}</div></div>
+      <div class="ii"><div class="il">Capacity</div><div class="iv">${r.capacity}</div></div>
+      <div class="ii"><div class="il">Occupancy</div><div class="iv">${r.occupancy}/${r.capacity}</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="chd"><h3>Roommates</h3></div>
+    <div style="padding:14px">
+      ${r.residents.filter(x=>x.student_id!==AUTH.student_id).length ? r.residents.filter(x=>x.student_id!==AUTH.student_id).map(m=>`<div style="display:flex;align-items:center;gap:9px;padding:9px;background:var(--bg);border-radius:var(--r);margin-bottom:7px">
+        <span class="av ${m.gender==='Male'?'avb':'avp'}" style="width:28px;height:28px;font-size:10px">${ini(m.first_name+' '+m.last_name)}</span>
+        <div><div style="font-weight:500">${m.first_name} ${m.last_name||''}</div><div style="font-size:11px;color:var(--tx3)">${m.roll_number} · ${m.program} ${m.year}</div></div>
+      </div>`).join('') : `<div style="color:var(--tx3);font-size:13px">No roommates (single occupancy)</div>`}
+    </div>
+  </div>`;
+}
+
+async function renderMyComp(){
+  const rows=await GET(`/api/complaints?student_id=${AUTH.student_id}`);
+  $('content').innerHTML=`
+  <div class="card">
+    <div class="chd"><h3>My Complaints</h3><span style="font-size:12px;color:var(--tx3)" class="mla">${rows.length} total</span></div>
+    <div class="tw"><table>
+      <thead><tr><th>Type</th><th>Description</th><th>Priority</th><th>Status</th><th>Raised</th><th>Resolved</th></tr></thead>
+      <tbody>${rows.length?rows.map(c=>`<tr>
+        <td><span class="chip cn">${c.type}</span></td>
+        <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.description}</td>
+        <td>${chip(c.priority)}</td>
+        <td>${chip(c.status)}</td>
+        <td>${fD(c.raised_date)}</td>
+        <td>${c.resolved_date?fD(c.resolved_date):'—'}</td>
+      </tr>`).join(''):`<tr><td colspan="6">${empty('No complaints raised yet')}</td></tr>`}</tbody>
+    </table></div>
+  </div>`;
+}
+function raiseCompMod(){
+  openMod('Raise Complaint',`<div class="fg">
+    <div class="f"><label>Type *</label><select id="rc-t"><option>Cleaning</option><option>Electricity</option><option>Water</option><option>Furniture</option><option>Wi-Fi</option><option>Mess/Food</option><option>Security</option><option>Maintenance</option><option>Noise</option><option>Other</option></select></div>
+    <div class="f"><label>Priority</label><select id="rc-p"><option>Normal</option><option>High</option><option>Critical</option></select></div>
+    <div class="f fw"><label>Description *</label><textarea id="rc-d" placeholder="Describe the issue in detail…"></textarea></div>
+  </div>
+  <div class="fa"><button class="btn bg" onclick="closeMod()">Cancel</button><button class="btn bp" onclick="saveComp()">Submit</button></div>`);
+}
+async function saveComp(){
+  const d=$('rc-d').value.trim();
+  if(!d){toast('Description required','err');return;}
+  const s=await GET(`/api/students/${AUTH.student_id}`);
+  try{
+    await POST('/api/complaints',{student_id:AUTH.student_id,hostel_id:s.allotted_hostel_id||null,room_id:s.room_id||null,type:$('rc-t').value,description:d,priority:$('rc-p').value});
+    closeMod();renderMyComp();toast('Complaint submitted — saved to database');
+  }catch(e){toast(e.message,'err');}
+}
+
+async function renderMyAnn(){
+  const s=await GET(`/api/students/${AUTH.student_id}`);
+  const url=s.allotted_hostel_id?`/api/announcements?hostel_id=${s.allotted_hostel_id}`:'/api/announcements';
+  const anns=await GET(url);
+  $('content').innerHTML=`<div class="agrid">${anns.length?anns.map(a=>`
+  <div class="acard" style="border-left-color:${a.priority==='Critical'?'var(--re)':a.priority==='High'?'var(--am)':'var(--acc)'}">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:7px">
+      <div>
+        <div class="at">${a.title}</div>
+        <div style="font-size:11px;color:var(--tx3)">${a.block?`Hostel ${a.block} · `:'All Hostels · '}${a.category} · ${fD(a.posted_date)}</div>
+      </div>
+      ${chip(a.priority)}
+    </div>
+    <p class="am">${a.message}</p>
+  </div>`).join(''):empty('No announcements yet')}</div>`;
+}
+</script>
+</body>
+</html>
